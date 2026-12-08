@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Operación: Salvar la Navidad</title>
+<style>
+:root{--ink:#182337;--cream:#fff9e9;--red:#c92f45;--green:#176b50;--gold:#ffd45c}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#09182b;color:var(--ink);font-family:Trebuchet MS,system-ui,sans-serif}
+#game{display:block;width:100vw;height:100vh;touch-action:none;background:#9ed9ef}
+#ui{position:fixed;inset:0;pointer-events:none}
+.panel{pointer-events:auto;background:rgba(255,249,233,.96);border:4px solid #182337;border-radius:18px;box-shadow:0 7px 0 #182337;padding:18px;max-width:min(92vw,620px)}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
+h1{font-size:clamp(28px,5vw,56px);line-height:1;margin:0 0 12px;color:#c92f45;text-shadow:2px 3px 0 #ffe18a,4px 5px 0 #182337}
+h2{margin:0 0 8px;color:#176b50}p{line-height:1.45;margin:8px 0}
+button{border:3px solid #182337;border-radius:12px;background:#ffd45c;color:#182337;font-weight:900;font-size:16px;padding:11px 18px;margin:5px;cursor:pointer;box-shadow:0 4px 0 #182337}
+button:hover{transform:translateY(-2px);filter:brightness(1.06)}button:active{transform:translateY(2px);box-shadow:0 1px 0 #182337}
+button.green{background:#62c995}button.red{background:#f17b79}
+.small{font-size:12px;opacity:.8}.hidden{display:none!important}
+#hud{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;color:white;text-shadow:0 2px 3px #10243b;font-weight:900;font-size:15px}
+.hudbox{background:#10243bbd;border:2px solid #fff8;border-radius:12px;padding:8px 11px}
+#dialogue{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:min(850px,92vw);display:flex;gap:14px;align-items:center}
+#portrait{width:104px;height:104px;flex:none;border:4px solid #182337;border-radius:16px;background:#d9f3ff;display:grid;place-items:center;font-size:62px;overflow:hidden}
+.grinch-avatar{position:relative;width:77px;height:82px;background:linear-gradient(145deg,#a2db58,#5fa936);border:3px solid #214b2d;border-radius:48% 52% 45% 48%;box-shadow:inset -7px -5px 0 #4c9433;transform:rotate(-3deg)}
+.grinch-avatar:before,.grinch-avatar:after{content:"";position:absolute;top:12px;width:20px;height:24px;background:#78bd42;border:3px solid #214b2d;z-index:-1}
+.grinch-avatar:before{left:-12px;transform:rotate(-30deg);border-radius:80% 15% 70% 15%}.grinch-avatar:after{right:-12px;transform:rotate(30deg);border-radius:15% 80% 15% 70%}
+.grinch-tuft{position:absolute;left:12px;top:-10px;width:50px;height:22px;background:#77b83e;clip-path:polygon(0 100%,13% 18%,32% 75%,49% 0,66% 75%,85% 20%,100% 100%)}
+.grinch-eye{position:absolute;top:27px;width:18px;height:20px;background:#fff;border:2px solid #24452b;border-radius:50%}.grinch-eye.left{left:14px;transform:rotate(-12deg)}.grinch-eye.right{right:12px;transform:rotate(12deg)}
+.grinch-eye:after{content:"";position:absolute;top:7px;left:7px;width:6px;height:8px;border-radius:50%;background:#263326}
+.grinch-brow{position:absolute;top:19px;width:22px;height:5px;border-top:4px solid #31582b;border-radius:50%}.grinch-brow.left{left:10px;transform:rotate(15deg)}.grinch-brow.right{right:8px;transform:rotate(-18deg)}
+.grinch-nose{position:absolute;left:34px;top:48px;width:12px;height:9px;background:#82c947;border:2px solid #31582b;border-radius:45% 55% 55% 45%;transform:rotate(12deg)}
+.grinch-smile{position:absolute;left:23px;top:57px;width:35px;height:13px;border-bottom:4px solid #743c2c;border-radius:0 0 60% 60%;transform:rotate(-7deg)}
+.grinch-collar{position:absolute;bottom:-5px;left:13px;width:50px;height:15px;background:#c93649;border:2px solid #752531;border-radius:6px 6px 12px 12px}
+#dialogText{min-height:94px;flex:1}
+#speaker{font-weight:1000;color:#c92f45;margin-bottom:4px}
+#dialogLine{font-size:clamp(14px,2.1vw,19px);min-height:44px}
+#dialogButtons{text-align:right}
+#touch{position:absolute;bottom:15px;left:12px;right:12px;display:none;justify-content:space-between;pointer-events:auto}
+.touchgroup{display:flex;gap:10px}
+.touchbtn{width:62px;height:62px;border-radius:50%;font-size:23px;background:#fff9e9dd}
+#toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);background:#10243b;color:white;padding:10px 18px;border-radius:14px;font-weight:900;opacity:0;transition:opacity .25s}
+#options label{display:block;margin:12px}
+#ending{top:5%;transform:translateX(-50%);width:min(92vw,700px);max-width:700px;padding:13px 18px}
+#ending h1{font-size:clamp(26px,4vw,44px);margin-bottom:7px}
+#ending p{margin:5px 0}
+@media(max-width:700px){#touch{display:flex}#hud{font-size:12px}.hudbox{padding:6px}#portrait{width:72px;height:72px;font-size:44px}#dialogue{bottom:17%}button{font-size:14px;padding:9px 12px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="ui">
+ <div id="hud" class="hidden"><div class="hudbox" id="worldName">🎄 Pueblo navideño</div><div class="hudbox" id="stats">🎁 0/10 · 🪙 0 · ❤️ 3</div><div class="hudbox" id="progress">Mundo 1/4</div></div>
+ <div id="toast"></div>
+ <div id="touch"><div class="touchgroup"><button class="touchbtn" data-key="left">◀</button><button class="touchbtn" data-key="right">▶</button></div><div class="touchgroup"><button class="touchbtn" data-key="shoot" aria-label="Disparar bolas de nieve">❄</button><button class="touchbtn" data-key="interact">E</button><button class="touchbtn" data-key="jump">⬆</button></div></div>
+ <section id="menu" class="panel center">
+  <h1>OPERACIÓN:<br>SALVAR LA NAVIDAD</h1><p>🎅 Una aventura nevada llena de regalos, secretos y un Grinch bastante insoportable.</p>
+  <button class="green" id="play">🎮 JUGAR</button><button id="continue">▶ CONTINUAR</button><br>
+  <button id="instructions">📜 INSTRUCCIONES</button><button id="optionsBtn">⚙ OPCIONES</button><button id="credits">⭐ CRÉDITOS</button>
+  <p class="small">Hecho con HTML, Canvas y JavaScript. ¡Feliz misión!</p>
+ </section>
+ <section id="dialogue" class="panel hidden"><div id="portrait">🎅</div><div id="dialogText"><div id="speaker">SANTA</div><div id="dialogLine"></div><div id="dialogButtons"><button id="skip" class="red">SALTAR ⏭</button><button id="next" class="green">SIGUIENTE ▶</button></div></div></section>
+ <section id="pause" class="panel center hidden"><h2>⏸ PAUSA</h2><button class="green" id="resume">SEGUIR</button><button id="restartLevel">REINICIAR NIVEL</button><button id="backMenu">MENÚ</button></section>
+ <section id="options" class="panel center hidden"><h2>⚙ OPCIONES</h2><label><input type="checkbox" id="voice" checked> Voces de personajes (TTS del navegador)</label><label><input type="checkbox" id="sound" checked> Música y efectos</label><label>Volumen <input type="range" id="volume" min="0" max="100" value="55"></label><button id="closeOptions" class="green">LISTO</button></section>
+ <section id="info" class="panel center hidden"><h2 id="infoTitle">INFORMACIÓN</h2><p id="infoBody"></p><button id="closeInfo" class="green">ENTENDIDO</button></section>
+ <section id="ending" class="panel center hidden"><h1>¡NAVIDAD SALVADA!</h1><p>🎆 ¡El saco está lleno otra vez! Todos los regalos están bajo el árbol y el Grinch decidió compartir.</p><p id="finalScore"></p><button class="green" id="returnHome">⌂ VOLVER AL INICIO</button><button id="again">↻ JUGAR OTRA VEZ</button></section>
+</div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,1.6);
+function resize(){W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+const $=id=>document.getElementById(id);
+const ui={menu:$('menu'),hud:$('hud'),dialogue:$('dialogue'),pause:$('pause'),options:$('options'),info:$('info'),ending:$('ending')};
+const worldData=[
+ {name:'Pueblo navideño',goal:10,sky:'#9bdcf1',ground:'#e9f8ff',accent:'#c83e4b',desc:'Recupera los regalos perdidos entre las casas del pueblo.'},
+ {name:'Bosque congelado',goal:15,sky:'#8bc6e5',ground:'#d9f1ff',accent:'#5d9bb7',desc:'Cruza el bosque helado y busca los regalos escondidos.'},
+ {name:'Montaña del Grinch',goal:12,sky:'#657fba',ground:'#d7e7f7',accent:'#425d9b',desc:'Sube por las cuevas y encuentra el escondite del Grinch.'},
+ {name:'Castillo del Grinch',goal:0,sky:'#594c83',ground:'#b7c4df',accent:'#7b4d9c',desc:'Desactiva los mecanismos y derrota al Grinch.'}
+];
+let state='menu',level=0,score=0,coins=0,lives=3, collected=0,worldTime=0,camera=0,dialogIndex=0,dialogTimer=0,dialogChar=0,dialogFull=false,dialogQueue=[],dialogEndAction=null,last=0,shake=0,toastTimer=0,endingFireworkTimer=0;
+let keys={left:false,right:false,jump:false,interact:false,shoot:false},jumpLatch=false,player,platforms=[],items=[],enemies=[],playerShots=[],particles=[],snow=[],npc=[],boss=null,checkpoint=0,door=null;
+let audioCtx=null,musicTimer=null,muted=false,voiceOn=true,volume=.55,worldWidth=2600;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);
+function audio(){if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()}
+function tone(freq=440,dur=.09,type='sine',gain=.08){if(!$('sound').checked)return;audio();if(!audioCtx)return;let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(gain*volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}
+function sfx(kind){if(kind==='gift'){tone(740,.08);setTimeout(()=>tone(990,.12),70)}else if(kind==='jump')tone(300,.1,'triangle');else if(kind==='hurt'){tone(130,.22,'sawtooth')}else if(kind==='coin'){tone(880,.07);setTimeout(()=>tone(1200,.08),60)}else if(kind==='shoot'){tone(520,.06,'triangle',.055);setTimeout(()=>tone(760,.07,'sine',.04),35)}else if(kind==='hit'){tone(190,.09,'triangle',.06);setTimeout(()=>tone(310,.08,'sine',.05),45)}else if(kind==='win'){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.2),i*130))}else tone(420,.08)}
+function speak(text,who){if(!voiceOn||!$('voice').checked)return;try{if('speechSynthesis'in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='es-MX';u.rate=who==='Grinch'?1.13:who==='Santa'?0.88:1.02;u.pitch=who==='Grinch'?1.35:who==='Santa'?.78:1.2;u.volume=volume;let vs=speechSynthesis.getVoices();let v=vs.find(x=>x.lang.toLowerCase().startsWith('es-mx'))||vs.find(x=>x.lang.toLowerCase().startsWith('es'));if(v)u.voice=v;speechSynthesis.speak(u)}}catch(e){}}
+function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=2}
+function hideAll(){Object.values(ui).forEach(x=>x.classList.add('hidden'))}
+function showMenu(){state='menu';hideAll();ui.menu.classList.remove('hidden');$('continue').disabled=!localStorage.getItem('navidadSave')}
+function save(){localStorage.setItem('navidadSave',JSON.stringify({level,score,coins,lives}))}
+function loadSave(){try{let x=JSON.parse(localStorage.getItem('navidadSave'));if(x){level=clamp(x.level||0,0,3);score=x.score||0;coins=x.coins||0;lives=x.lives||3;return true}}catch(e){}return false}
+function startGame(fresh=true){if(fresh){level=0;score=0;coins=0;lives=3}setupLevel();intro()}
+const introLines=[
+ ['🎅','SANTA','¡Jo, jo, jo! ¡Tenemos un problemón! ¡El Grinch ha robado todos los regalos de Navidad!'],
+ ['GRINCH','GRINCH','¡JA, JA, JA! ¡Este año no habrá Navidad! ¡Todos los regalos son míos!'],
+ ['🎅','SANTA','¡Oh, no! ¡Duendecito, necesitamos tu ayuda! ¡Debes recuperar los regalos antes de que sea demasiado tarde!'],
+ ['🧝','DUENDE','¡No te preocupes, Santa! ¡Salvaré la Navidad!'],
+ ['🎅','SANTA','¡Esa es la actitud! ¡Buena suerte!']
+];
+function intro(){state='dialogue';dialogEndAction=null;dialogQueue=introLines;dialogIndex=0;hideAll();ui.dialogue.classList.remove('hidden');showLine()}
+function showLine(){
+ const a=dialogQueue[dialogIndex];
+ if(!a){closeDialogue();return}
+ const portrait=$('portrait');
+ if(a[0]==='GRINCH'){
+  portrait.innerHTML='<div class="grinch-avatar"><div class="grinch-tuft"></div><div class="grinch-brow left"></div><div class="grinch-brow right"></div><div class="grinch-eye left"></div><div class="grinch-eye right"></div><div class="grinch-nose"></div><div class="grinch-smile"></div><div class="grinch-collar"></div></div>';
+ }else{portrait.textContent=a[0]}
+ $('speaker').textContent=a[1];$('dialogLine').textContent='';dialogChar=0;dialogFull=false;dialogTimer=0;
+ speak(a[2],a[1]==='SANTA'?'Santa':a[1]==='GRINCH'?'Grinch':'Elf');sfx('pop');
+}
+function updateDialogue(dt){
+ if(state!=='dialogue'||dialogFull)return;
+ const a=dialogQueue[dialogIndex];if(!a)return;
+ dialogTimer+=dt;dialogChar=Math.min(a[2].length,Math.floor(dialogTimer*42));
+ $('dialogLine').textContent=a[2].slice(0,dialogChar);
+ if(dialogChar>=a[2].length)dialogFull=true;
+}
+function advanceLine(){
+ dialogIndex++;
+ if(dialogIndex>=dialogQueue.length){closeDialogue();return}
+ showLine();
+}
+function closeDialogue(){if('speechSynthesis' in window)speechSynthesis.cancel();ui.dialogue.classList.add('hidden');const action=dialogEndAction;dialogEndAction=null;if(action==='ending'){finishGame();return}state='playing';ui.hud.classList.remove('hidden');toast(level===0?'¡A por esos regalos!':worldData[level].name+' — ¡vamos!')}
+$('next').onclick=advanceLine;$('skip').onclick=()=>{dialogIndex=dialogQueue.length;closeDialogue()};
+function setupLevel(){
+ const wd=worldData[level];collected=0;camera=0;worldTime=0;checkpoint=0;platforms=[];items=[];enemies=[];playerShots=[];particles=[];snow=[];npc=[];door=null;boss=null;
+ const floorY=H*.79,worldW=level===0?2600:level===1?3000:level===2?3200:1800;worldWidth=worldW;
+ player={x:70,y:floorY-43,vx:0,vy:0,w:30,h:43,ground:true,jumps:0,inv:0,face:1,anim:0,shootCooldown:0};
+ platforms.push({x:0,y:floorY,w:worldW,h:H-floorY+100,type:'ground'});
+ for(let x=250;x<worldW-150;x+=rand(220,330)){let y=floorY-rand(90,220);platforms.push({x,y,w:rand(100,180),h:18,type:'platform'});if(Math.random()<.65)platforms.push({x:x+rand(30,90),y:y-75,w:65,h:14,type:'platform'})}
+ for(let x=170;x<worldW-100;x+=rand(140,220)){items.push({x,y:floorY-42,w:25,h:29,type:'gift',taken:false,color:['#e34a54','#42b979','#4b9fe5','#ffd34d'][Math.floor(Math.random()*4)]})}
+ for(let x=300;x<worldW-100;x+=rand(260,400))items.push({x,y:floorY-24,w:18,h:18,type:'coin',taken:false});
+ for(let x=500;x<worldW-250;x+=650)npc.push({x,y:floorY-48,type:Math.random()<.5?'duende':'snowman',done:false});
+ for(let x=430;x<worldW-300;x+=rand(450,650))enemies.push({x,y:floorY-32,w:31,h:32,vx:rand(35,60)*(Math.random()<.5?-1:1),left:x-90,right:x+90,alive:true});
+ if(level===3){items=items.filter(i=>i.type==='coin');boss={x:worldW-370,y:floorY-105,w:78,h:105,hp:6,max:6,dir:-1,attack:2.2,projectiles:[],hurt:0,jump:0};door={x:worldW-140,y:floorY-90,w:70,h:90}}
+ else door={x:worldW-115,y:floorY-90,w:62,h:90};
+ $('worldName').textContent=['🎄 ','🌲 ','🏔️ ','🏰 '][level]+wd.name;$('progress').textContent='Mundo '+(level+1)+'/4';
+ updateHud();
+ for(let i=0;i<100;i++)snow.push({x:Math.random()*W,y:Math.random()*H,r:rand(1,3),v:rand(20,70)});
+}
+function updateHud(){$('stats').textContent=`🎁 ${collected}/${worldData[level].goal||'—'} · 🪙 ${coins} · ❤️ ${'❤'.repeat(Math.max(0,lives))}`}
+function nextLevel(){if(level===3){finishGame();return}level++;setupLevel();dialogEndAction=null;dialogQueue=[['🎅','SANTA',`¡Has llegado a ${worldData[level].name}! ${worldData[level].desc}`]];dialogIndex=0;state='dialogue';ui.dialogue.classList.remove('hidden');showLine()}
+function finishGame(){state='ending';hideAll();ui.ending.classList.remove('hidden');$('finalScore').textContent=`Puntuación final: ${score.toLocaleString('es-MX')} · Monedas: ${coins} · Regalos del último mundo: misión completada`;endingFireworkTimer=0;snow=[];particles=[];for(let i=0;i<110;i++)snow.push({x:Math.random()*W,y:Math.random()*H,r:rand(1,3.5),v:rand(22,78)});sfx('win');for(let i=0;i<100;i++)burst(rand(0,W),rand(0,H*.68),'#ffd45c')}
+function hurt(){if(player.inv>0)return;lives--;player.inv=1.5;player.vy=-330;shake=10;sfx('hurt');updateHud();if(lives<=0){toast('¡Ups! Inténtalo otra vez desde el último mundo');setTimeout(()=>{lives=3;setupLevel();state='playing';ui.hud.classList.remove('hidden')},1000)}}
+function burst(x,y,color){for(let i=0;i<9;i++)particles.push({x,y,vx:rand(-130,130),vy:rand(-170,40),life:rand(.3,.8),max:.8,color,r:rand(2,5)})}
+function rectHit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function update(dt){
+ worldTime+=dt;player.anim+=dt;player.inv=Math.max(0,player.inv-dt);player.shootCooldown=Math.max(0,player.shootCooldown-dt);
+ const speed=level===1?245:260;player.vx=(keys.right?1:0)-(keys.left?1:0);if(player.vx)player.face=Math.sign(player.vx);player.vx*=speed;
+ if(keys.jump&&!jumpLatch){if(player.ground||player.jumps<2){player.vy=-560;player.ground=false;player.jumps++;sfx('jump')}}jumpLatch=keys.jump;
+ // Disparo de bolas de nieve mágicas: mantener F/J o el botón ❄ para lanzar.
+ if(keys.shoot&&player.shootCooldown<=0){const dir=player.face||1;playerShots.push({x:dir>0?player.x+player.w+2:player.x-18,y:player.y+19,vx:dir*610,r:9,life:1.65,dead:false});player.shootCooldown=.34;sfx('shoot');}
+ player.vy+=1450*dt;player.x+=player.vx*dt;player.y+=player.vy*dt;player.x=clamp(player.x,0,worldWidth-player.w);
+ player.ground=false;
+ for(const p of platforms){if(player.vy>=0&&player.x+player.w>p.x&&player.x<p.x+p.w&&player.y+player.h>=p.y&&player.y+player.h-player.vy*dt<=p.y+8){player.y=p.y-player.h;player.vy=0;player.ground=true;player.jumps=0}}
+ if(player.y>H+200){hurt();player.x=Math.max(50,player.x-100);player.y=100}
+ for(const it of items){if(!it.taken&&rectHit(player,it)){it.taken=true;if(it.type==='gift'){collected++;score+=100;sfx('gift');burst(it.x,it.y,it.color);toast('¡Regalo recuperado! 🎁')}else{coins++;score+=25;sfx('coin');burst(it.x,it.y,'#ffd45c')}updateHud();save()}}
+ for(const e of enemies){if(!e.alive)continue;e.x+=e.vx*dt;if(e.x<e.left||e.x>e.right)e.vx*=-1;if(rectHit(player,e)){if(player.vy>100&&player.y+player.h-e.y<18){e.alive=false;player.vy=-360;score+=50;burst(e.x,e.y,'#8bce6b')}else hurt()}}
+ // Actualizar los proyectiles del jugador y comprobar impactos contra mini Grinches y jefe.
+ let bossDefeated=false;
+ for(const shot of playerShots){if(shot.dead)continue;shot.x+=shot.vx*dt;shot.life-=dt;if(shot.life<=0||shot.x<0||shot.x>worldWidth){shot.dead=true;continue;}
+  if(boss){const bossBox={x:boss.x-95,y:boss.y+boss.h-250,w:190,h:250};if(rectHit({x:shot.x-shot.r,y:shot.y-shot.r,w:shot.r*2,h:shot.r*2},bossBox)){shot.dead=true;if(boss.hurt<=0){boss.hp--;boss.hurt=.34;score+=120;sfx('hit');burst(shot.x,shot.y,'#b8edff');toast('¡Bola de nieve acertada!');if(boss.hp<=0)bossDefeated=true;}continue;}}
+  for(const e of enemies){if(!e.alive)continue;const miniBox={x:e.x-30,y:e.y+e.h-90,w:60,h:90};if(rectHit({x:shot.x-shot.r,y:shot.y-shot.r,w:shot.r*2,h:shot.r*2},miniBox)){shot.dead=true;e.alive=false;score+=75;sfx('hit');burst(e.x,e.y,'#8bce6b');toast('¡Mini Grinch congelado!');break;}}
+ }
+ playerShots=playerShots.filter(s=>!s.dead);
+ for(const n of npc){if(!n.done&&Math.abs((player.x+player.w/2)-n.x)<55&&Math.abs(player.y-n.y)<75&&keys.interact){n.done=true;score+=80;sfx('win');toast('¡Gracias por ayudarme! +80 puntos');burst(n.x,n.y,'#ffd45c')}}
+ if(boss){boss.hurt=Math.max(0,boss.hurt-dt);boss.attack-=dt;boss.x+=boss.dir*65*dt;if(boss.x<player.x+230)boss.dir=1;if(boss.x>player.x+480)boss.dir=-1;if(boss.attack<=0){boss.attack=2.2;const aim=player.x<boss.x?-1:1;boss.projectiles.push({x:boss.x+aim*38,y:boss.y+38,vx:aim*250,vy:-40,r:14})}for(const q of boss.projectiles){q.x+=q.vx*dt;q.y+=q.vy*dt+Math.sin(worldTime*5)*30*dt;if(rectHit(player,{x:q.x,y:q.y,w:q.r*2,h:q.r*2})){q.dead=true;hurt()}}boss.projectiles=boss.projectiles.filter(q=>!q.dead&&q.x>camera-50);if(rectHit(player,{x:boss.x-82,y:boss.y+boss.h-225,w:164,h:225})&&player.inv<=0)hurt();}
+ if(bossDefeated){boss=null;score+=1000;save();toast('¡El Grinch gigante se rindió!');setTimeout(()=>{dialogQueue=[['GRINCH','GRINCH','¡Está bien, está bien! ¡Devolveré TODOS los regalos! ¡Pero quiero una galleta!'],['🎅','SANTA','¡Lo lograste, pequeño héroe! ¡Vamos a poner todos los regalos bajo el árbol! ¡La Navidad está salvada!']];dialogIndex=0;dialogEndAction='ending';state='dialogue';ui.dialogue.classList.remove('hidden');showLine()},700)}
+ if(player.x>door.x-15&&level<3&&collected>=worldData[level].goal){door.open=true}
+ if(player.x>door.x-20&&player.y+player.h>door.y&&door.open&&keys.interact){nextLevel();save()}
+ camera=clamp(player.x-W*.36,0,Math.max(0,worldWidth-W));if(shake>0)shake=Math.max(0,shake-dt*25);
+ for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);
+ for(const s of snow){s.y+=s.v*dt;s.x+=Math.sin(worldTime+s.y*.02)*12*dt;if(s.y>H){s.y=-5;s.x=Math.random()*W}}
+ if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}
+ updateHud();
+}
+function rounded(x,y,w,h,r,fill,stroke='#182337',lw=3){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=lw;ctx.strokeStyle=stroke;ctx.stroke()}}
+function drawTree(x,y,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#71472e';ctx.fillRect(-7,0,14,32);for(let i=0;i<3;i++){ctx.fillStyle=['#176b50','#1d805e','#125943'][i];ctx.beginPath();ctx.moveTo(0,-100+i*34);ctx.lineTo(-43+i*8,-28+i*34);ctx.lineTo(43-i*8,-28+i*34);ctx.closePath();ctx.fill();ctx.strokeStyle='#0b4937';ctx.lineWidth=3;ctx.stroke()}for(let i=0;i<9;i++){ctx.fillStyle=['#ffd45c','#e94c59','#67c6ed'][i%3];ctx.beginPath();ctx.arc(randSeed(x+i*13)*60-30,randSeed(y+i*7)*70-70,4,0,7);ctx.fill()}ctx.fillStyle='#ffd45c';ctx.beginPath();ctx.arc(0,-105,8,0,7);ctx.fill();ctx.restore()}
+function randSeed(n){let v=Math.sin(n*12.9898)*43758.5453;return v-Math.floor(v)}
+function drawHouse(x,y){ctx.fillStyle='#f7e7d1';ctx.fillRect(x,y-78,95,78);ctx.fillStyle='#bd4851';ctx.beginPath();ctx.moveTo(x-10,y-78);ctx.lineTo(x+47,y-125);ctx.lineTo(x+105,y-78);ctx.fill();ctx.fillStyle='#8d5543';ctx.fillRect(x+37,y-43,24,43);ctx.fillStyle='#ffd45c';ctx.fillRect(x+10,y-61,18,18);ctx.fillRect(x+68,y-61,18,18);ctx.fillStyle='#fff';ctx.fillRect(x+5,y-82,85,7)}
+function drawCharacter(x,y,type,face=1,scale=1){ctx.save();ctx.translate(x,y);ctx.scale(face*scale,scale);
+ if(type==='elf'){
+  // Duende original dibujado en Canvas: gorro, orejas, cara, cinturón y botas.
+  ctx.fillStyle='#713f2e';ctx.fillRect(-11,-7,9,7);ctx.fillRect(3,-7,9,7);
+  rounded(-14,-35,28,29,7,'#18784f');
+  ctx.fillStyle='#e5bf48';ctx.fillRect(-14,-14,28,4);ctx.fillStyle='#f8d56b';rounded(-4,-16,8,8,2,'#f8d56b','#76522b',1.5);
+  ctx.fillStyle='#c93649';ctx.fillRect(-13,-6,26,4);
+  ctx.fillStyle='#18784f';ctx.beginPath();ctx.moveTo(-13,-29);ctx.lineTo(-23,-20);ctx.lineTo(-16,-13);ctx.lineTo(-10,-20);ctx.fill();
+  ctx.fillStyle='#f5c99f';ctx.beginPath();ctx.moveTo(-10,-45);ctx.lineTo(-20,-48);ctx.lineTo(-12,-38);ctx.fill();ctx.beginPath();ctx.moveTo(10,-45);ctx.lineTo(20,-48);ctx.lineTo(12,-38);ctx.fill();
+  ctx.beginPath();ctx.arc(0,-43,13,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-5,-45,3.5,4.5,0,0,Math.PI*2);ctx.ellipse(5,-45,3.5,4.5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#243044';ctx.beginPath();ctx.arc(-4,-44,1.7,0,7);ctx.arc(6,-44,1.7,0,7);ctx.fill();
+  ctx.fillStyle='#d98d78';ctx.beginPath();ctx.arc(0,-39,2.2,0,7);ctx.fill();
+  ctx.strokeStyle='#7b3030';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(1,-38,5,.25,2.8);ctx.stroke();
+  ctx.fillStyle='#c93649';ctx.beginPath();ctx.moveTo(-15,-50);ctx.lineTo(1,-76);ctx.lineTo(15,-50);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillRect(-15,-52,30,5);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(2,-76,4,0,7);ctx.fill();
+  ctx.strokeStyle='#f5c99f';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-12,-29);ctx.lineTo(-18,-19);ctx.moveTo(12,-29);ctx.lineTo(18,-19);ctx.stroke();
+ }
+ else if(type==='santa'){ctx.fillStyle='#c93649';ctx.beginPath();ctx.arc(0,-48,20,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-19,-51,38,8);ctx.fillStyle='#f4c89c';ctx.beginPath();ctx.arc(0,-58,13,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-46,15,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-16,-30,32,8);ctx.fillStyle='#c93649';ctx.fillRect(-18,-28,36,30);ctx.fillStyle='#182337';ctx.fillRect(-4,-28,8,30)}
+ else if(type==='grinch'){
+  // Criatura verde original: cuerpo peludo, brazos, mechones, cejas y sonrisa traviesa.
+  const wiggle=Math.sin(worldTime*5+(x*.01))*1.5;
+  ctx.lineCap='round';ctx.lineJoin='round';
+  // piernas y pies
+  ctx.strokeStyle='#315b2d';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-10,-18);ctx.lineTo(-13,-3);ctx.moveTo(10,-18);ctx.lineTo(14,-3);ctx.stroke();
+  ctx.fillStyle='#294a29';ctx.beginPath();ctx.ellipse(-16,-3,10,4,-.15,0,Math.PI*2);ctx.ellipse(16,-3,10,4,.15,0,Math.PI*2);ctx.fill();
+  // brazos largos y manos con mechones
+  ctx.strokeStyle='#70b842';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-17,-43);ctx.quadraticCurveTo(-34,-37-wiggle,-34,-19);ctx.moveTo(17,-43);ctx.quadraticCurveTo(34,-38+wiggle,34,-19);ctx.stroke();
+  ctx.fillStyle='#70b842';ctx.beginPath();ctx.moveTo(-36,-22);ctx.lineTo(-44,-28);ctx.lineTo(-40,-17);ctx.lineTo(-48,-18);ctx.lineTo(-38,-9);ctx.lineTo(-29,-16);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(36,-22);ctx.lineTo(44,-28);ctx.lineTo(40,-17);ctx.lineTo(48,-18);ctx.lineTo(38,-9);ctx.lineTo(29,-16);ctx.closePath();ctx.fill();
+  // torso ancho, con parche de pelaje oscuro
+  ctx.fillStyle='#79c448';ctx.beginPath();ctx.moveTo(-18,-51);ctx.quadraticCurveTo(-30,-37,-23,-18);ctx.quadraticCurveTo(-13,-8,0,-11);ctx.quadraticCurveTo(17,-7,24,-20);ctx.quadraticCurveTo(29,-39,17,-53);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#45612f';ctx.beginPath();ctx.moveTo(-15,-34);ctx.quadraticCurveTo(-23,-22,-10,-13);ctx.quadraticCurveTo(0,-7,12,-14);ctx.quadraticCurveTo(23,-25,13,-35);ctx.quadraticCurveTo(0,-29,-15,-34);ctx.fill();
+  // cabeza y mechones laterales
+  ctx.fillStyle='#82ca49';ctx.beginPath();ctx.moveTo(-22,-83);ctx.quadraticCurveTo(-35,-78,-31,-61);ctx.lineTo(-39,-65);ctx.lineTo(-34,-53);ctx.lineTo(-43,-54);ctx.quadraticCurveTo(-35,-39,-19,-43);ctx.quadraticCurveTo(0,-35,20,-43);ctx.quadraticCurveTo(37,-40,43,-55);ctx.lineTo(34,-55);ctx.lineTo(39,-68);ctx.lineTo(29,-63);ctx.quadraticCurveTo(33,-83,17,-91);ctx.quadraticCurveTo(6,-100,0,-91);ctx.quadraticCurveTo(-9,-108,-15,-93);ctx.quadraticCurveTo(-31,-97,-22,-83);ctx.closePath();ctx.fill();
+  // copete puntiagudo
+  ctx.beginPath();ctx.moveTo(-17,-88);ctx.quadraticCurveTo(-24,-108,-8,-118);ctx.quadraticCurveTo(-8,-103,1,-97);ctx.quadraticCurveTo(7,-119,19,-113);ctx.quadraticCurveTo(13,-99,24,-91);ctx.closePath();ctx.fill();
+  // ojos y cejas expresivas
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-10,-73,7,10,-.12,0,Math.PI*2);ctx.ellipse(10,-73,7,10,.12,0,Math.PI*2);ctx.fill();
+  if(scale>1.25){
+   // Ojos rojos brillantes exclusivos del jefe final.
+   ctx.save();ctx.shadowColor='#ff172f';ctx.shadowBlur=18;ctx.fillStyle='#ff334b';ctx.beginPath();ctx.ellipse(-9,-73,4.6,7.2,-.12,0,Math.PI*2);ctx.ellipse(11,-73,4.6,7.2,.12,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#55101a';ctx.beginPath();ctx.ellipse(-8,-72,1.9,4,0,0,Math.PI*2);ctx.ellipse(12,-72,1.9,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  }else{ctx.fillStyle='#17251b';ctx.beginPath();ctx.ellipse(-8,-72,2.7,5,0,0,Math.PI*2);ctx.ellipse(12,-72,2.7,5,0,0,Math.PI*2);ctx.fill();}
+  ctx.strokeStyle='#31582b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-19,-85);ctx.quadraticCurveTo(-11,-92,-3,-85);ctx.moveTo(4,-85);ctx.quadraticCurveTo(13,-94,21,-84);ctx.stroke();
+  // nariz y sonrisa pícara
+  ctx.fillStyle='#456b2d';ctx.beginPath();ctx.ellipse(1,-58,6,4,-.1,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#3d5c2c';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(1,-55);ctx.quadraticCurveTo(0,-36,-14,-49);ctx.moveTo(1,-55);ctx.quadraticCurveTo(2,-37,17,-51);ctx.stroke();
+  // pequeñas líneas de pelaje en mejillas
+  ctx.strokeStyle='#4d8e36';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-27,-59);ctx.lineTo(-35,-64);ctx.moveTo(-26,-53);ctx.lineTo(-36,-53);ctx.moveTo(27,-59);ctx.lineTo(35,-64);ctx.moveTo(26,-53);ctx.lineTo(36,-53);ctx.stroke();
+  // bufanda roja para el jefe gigante
+  if(scale>1.25){ctx.fillStyle='#c93649';ctx.beginPath();ctx.moveTo(-19,-46);ctx.lineTo(19,-46);ctx.lineTo(16,-38);ctx.lineTo(-13,-39);ctx.closePath();ctx.fill();ctx.fillRect(10,-41,8,23);ctx.fillStyle='#fff';ctx.fillRect(-19,-47,38,4)}
+ }
+ else if(type==='snowman'){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-18,18,0,7);ctx.arc(0,-48,13,0,7);ctx.fill();ctx.fillStyle='#182337';ctx.fillRect(-8,-53,3,3);ctx.fillRect(5,-53,3,3);ctx.fillStyle='#e87b32';ctx.beginPath();ctx.moveTo(0,-47);ctx.lineTo(12,-44);ctx.lineTo(0,-42);ctx.fill();ctx.fillStyle='#c93649';ctx.fillRect(-12,-64,24,5);ctx.fillRect(-8,-80,16,17)}
+ else {ctx.fillStyle='#21865b';ctx.fillRect(-14,-34,28,34);ctx.fillStyle='#f5c99f';ctx.beginPath();ctx.arc(0,-43,12,0,7);ctx.fill()}
+ ctx.restore()}
+function drawGiftBox(x,y,w,h,color){
+ ctx.save();ctx.fillStyle=color;ctx.fillRect(x,y,w,h);ctx.fillStyle='#ffe17b';ctx.fillRect(x+w*.42,y,Math.max(4,w*.16),h);ctx.fillRect(x,y+h*.4,w,h*.16);
+ ctx.strokeStyle='#fff4c2';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.ellipse(x+w*.39,y-3,w*.14,4,-.4,0,Math.PI*2);ctx.ellipse(x+w*.61,y-3,w*.14,4,.4,0,Math.PI*2);ctx.stroke();ctx.restore();
+}
+function updateEnding(dt){
+ worldTime+=dt;for(const s of snow){s.y+=s.v*dt;s.x+=Math.sin(worldTime+s.y*.02)*12*dt;if(s.y>H+5){s.y=-5;s.x=Math.random()*W}}
+ for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);
+ endingFireworkTimer-=dt;if(endingFireworkTimer<=0){endingFireworkTimer=.65;let fx=rand(W*.12,W*.9),fy=rand(H*.12,H*.48);burst(fx,fy,['#ffd45c','#f56b78','#75d9b1','#9bcfff'][Math.floor(rand(0,4))]);}
+}
+function drawEndingScene(){
+ ctx.save();let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#16375d');sky.addColorStop(.55,'#4c91bd');sky.addColorStop(1,'#d8f2ff');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ // estrellas y aurora
+ for(let i=0;i<65;i++){let sx=randSeed(i*4+3)*W,sy=randSeed(i*8+9)*H*.58;ctx.fillStyle='#fff4c1';ctx.globalAlpha=.45+.45*Math.sin(worldTime*2+i);ctx.beginPath();ctx.arc(sx,sy,randSeed(i+18)*1.8+0.6,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ ctx.fillStyle='rgba(123,245,204,.18)';ctx.beginPath();ctx.ellipse(W*.48,H*.28,W*.34,H*.1,-.08,0,Math.PI*2);ctx.fill();
+ // montañas y nieve del suelo
+ ctx.fillStyle='#355d82';ctx.beginPath();ctx.moveTo(0,H*.72);for(let x=0;x<=W+60;x+=120)ctx.lineTo(x,H*(.48+randSeed(x+11)*.16));ctx.lineTo(W,H*.78);ctx.lineTo(0,H*.78);ctx.fill();
+ ctx.fillStyle='#effaff';ctx.fillRect(0,H*.77,W,H*.23);ctx.fillStyle='#d1eaf5';ctx.fillRect(0,H*.79,W,7);
+ // árbol principal decorado
+ let treeScale=clamp(H/350,1.35,2.45);drawTree(W*.19,H*.79,treeScale);
+ // guirnalda luminosa en la parte alta
+ ctx.strokeStyle='#f9e6a1';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W*.36, H*.25);ctx.quadraticCurveTo(W*.58,H*.37,W*.96,H*.23);ctx.stroke();
+ for(let i=0;i<13;i++){let x=W*(.37+i*.048),y=H*(.27+.08*Math.sin(i/12*Math.PI));ctx.fillStyle=['#ff6e75','#ffe16b','#75e0b2','#8bcaff'][i%4];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(x,y,4+Math.sin(worldTime*5+i)*1.2,0,Math.PI*2);ctx.fill()}ctx.shadowBlur=0;
+ // personajes celebrando: Santa, el duende y el gran Grinch arrepentido
+ let base=H*.81,heroScale=clamp(H/600,.82,1.12);drawCharacter(W*.58,base,'santa',1,heroScale*1.12);drawCharacter(W*.72,base,'elf',1,heroScale*1.12);drawCharacter(W*.88,base,'grinch',-1,heroScale*1.45);
+ // pequeños grinchs amistosos alrededor del gigante
+ drawCharacter(W*.80,base,'grinch',1,.48);drawCharacter(W*.95,base,'grinch',-1,.50);
+ // montaña de regalos de muchos colores: todos recuperados
+ const colors=['#e34a54','#42b979','#4b9fe5','#ffd34d','#b77be8','#f18a48'];
+ for(let row=0;row<2;row++){let count=Math.max(7,Math.ceil(W/78));for(let i=0;i<count;i++){let bw=34+(i%3)*5,bh=28+(i%2)*9,x=i*(W/count)+((row%2)*18),y=H*.91-row*34-(i%3)*3;drawGiftBox(x,y,bw,bh,colors[(i+row*2)%colors.length])}}
+ // saco mágico lleno junto al árbol
+ ctx.fillStyle='#bd2e43';ctx.beginPath();ctx.moveTo(W*.30,H*.88);ctx.quadraticCurveTo(W*.25,H*.77,W*.33,H*.78);ctx.quadraticCurveTo(W*.42,H*.79,W*.39,H*.9);ctx.quadraticCurveTo(W*.35,H*.96,W*.30,H*.88);ctx.fill();ctx.strokeStyle='#f4d77b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(W*.30,H*.81);ctx.quadraticCurveTo(W*.35,H*.84,W*.39,H*.81);ctx.stroke();
+ // copos y partículas de fuegos artificiales
+ for(const s of snow){ctx.fillStyle='#fff';ctx.globalAlpha=.82;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ for(const p of particles){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ // mensaje secundario integrado en el escenario
+ ctx.fillStyle='#fff';ctx.font=`900 ${Math.max(16,Math.min(26,W*.025))}px Trebuchet MS, sans-serif`;ctx.textAlign='center';ctx.shadowColor='#18324e';ctx.shadowBlur=5;ctx.fillText('¡TODOS LOS REGALOS ESTÁN DE VUELTA!',W*.5,H*.66);ctx.shadowBlur=0;ctx.textAlign='left';ctx.restore();
+}
+function draw(){
+ if(state==='ending'){drawEndingScene();return}
+ ctx.save();if(shake)ctx.translate(rand(-shake,shake),rand(-shake,shake));
+ const wd=worldData[level]||worldData[0],grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,wd.sky);grad.addColorStop(1,'#f0fbff');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ // distant hills
+ ctx.fillStyle=level===3?'#463c70':'#b6dceb';for(let i=0;i<7;i++){let x=((i*340-camera*.22)% (W+400))-100;ctx.beginPath();ctx.moveTo(x,H*.69);ctx.lineTo(x+160,H*.34+randSeed(i)*45);ctx.lineTo(x+340,H*.69);ctx.fill()}
+ // northern lights
+ if(level===2||level===3){ctx.globalAlpha=.18;ctx.fillStyle='#8af0c1';ctx.beginPath();ctx.ellipse(W*.65,H*.22,260,65,-.3,0,7);ctx.fill();ctx.globalAlpha=1}
+ for(let x=-150;x<W+200;x+=230){let wx=x+camera*.55;drawTree(wx,H*.72,level===3?.7:.9);if(level===0)drawHouse(wx+85,H*.78)}
+ // platforms
+ for(const p of platforms){let x=p.x-camera;if(x+p.w<0||x>W)continue;ctx.fillStyle=p.type==='ground'?wd.ground:'#e9f7ff';ctx.fillRect(x,p.y,p.w,p.h);ctx.fillStyle='#fff';ctx.fillRect(x,p.y,p.w,7);if(p.type==='ground'){ctx.fillStyle='#b7d7e6';for(let j=0;j<p.w;j+=38)ctx.fillRect(x+j,p.y+18,20,3)}}
+ // puerta de salida
+ if(door){let dx=door.x-camera;rounded(dx,door.y,door.w,door.h,12,door.open?'#62c995':'#76513d');ctx.fillStyle='#ffd45c';ctx.beginPath();ctx.arc(dx+door.w/2,door.y+door.h/2,8,0,7);ctx.fill();if(door.open){ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText('¡E!',dx+18,door.y-10)}else if(level<3){ctx.fillStyle='#182337';ctx.font='bold 11px sans-serif';ctx.fillText('FALTAN '+Math.max(0,worldData[level].goal-collected),dx-15,door.y-10)}}
+ for(const it of items){if(it.taken)continue;let x=it.x-camera;ctx.save();ctx.translate(x+it.w/2,it.y+it.h/2+Math.sin(worldTime*4+it.x)*4);if(it.type==='gift'){rounded(-it.w/2,-it.h/2,it.w,it.h,5,it.color);ctx.fillStyle='#ffe17b';ctx.fillRect(-3,-it.h/2,6,it.h);ctx.fillRect(-it.w/2,-3,it.w,6);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-4,-it.h/2,5,Math.PI,0);ctx.arc(4,-it.h/2,5,Math.PI,0);ctx.stroke()}else{ctx.fillStyle='#ffd45c';ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.fill();ctx.fillStyle='#fff1a5';ctx.font='bold 12px sans-serif';ctx.fillText('$',-4,4)}ctx.restore()}
+ for(const n of npc){let x=n.x-camera;drawCharacter(x,n.y,n.type==='snowman'?'snowman':'elf');if(!n.done){ctx.fillStyle='#182337';ctx.font='bold 12px sans-serif';ctx.fillText('¡E!',x-7,n.y-80)}}
+ for(const e of enemies){if(e.alive)drawCharacter(e.x-camera,e.y+e.h,'grinch',e.vx>0?1:-1,.72)}
+ if(boss){drawCharacter(boss.x-camera,boss.y+boss.h,'grinch',boss.dir<0?1:-1,2.05);for(const q of boss.projectiles){ctx.fillStyle='#bdeaff';ctx.beginPath();ctx.arc(q.x-camera+q.r,q.y+q.r,q.r,0,7);ctx.fill();ctx.strokeStyle='#6caccb';ctx.lineWidth=2;ctx.stroke()}rounded(W-205,65,185,18,8,'#29334b');rounded(W-202,68,179*(boss.hp/boss.max),12,6,'#e34b58',null);ctx.fillStyle='white';ctx.font='bold 13px sans-serif';ctx.fillText('VIDA DEL GRINCH',W-205,57)}
+ // Bolas de nieve lanzadas por el duende.
+ for(const shot of playerShots){const sx=shot.x-camera,sy=shot.y;ctx.save();ctx.shadowColor='#a7edff';ctx.shadowBlur=12;ctx.fillStyle='#dff9ff';ctx.beginPath();ctx.arc(sx,sy,shot.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#65bfe4';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sx-3,sy-3,2.5,0,Math.PI*2);ctx.fill();ctx.restore()}
+ // player
+ if(player){let px=player.x-camera;if(!(player.inv>0&&Math.floor(worldTime*12)%2===0))drawCharacter(px+player.w/2,player.y+player.h,'elf',player.face,1)}
+ // particles/snow
+ for(const p of particles){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x-camera*.1,p.y,p.r,0,7);ctx.fill()}ctx.globalAlpha=1;
+ for(const s of snow){ctx.fillStyle='#fff';ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill()}ctx.globalAlpha=1;
+ // world-specific label
+ ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.shadowColor='#244';ctx.shadowBlur=3;ctx.fillText(level===3?'CASTILLO DEL GRINCH':level===2?'MONTAÑA DEL GRINCH':level===1?'BOSQUE CONGELADO':'PUEBLO NAVIDEÑO',W-245,H-22);ctx.shadowBlur=0;
+ ctx.restore();
+}
+function loop(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;if(state==='playing')update(dt);else if(state==='dialogue')updateDialogue(dt);else if(state==='ending')updateEnding(dt);draw();requestAnimationFrame(loop)}
+setupLevel();
+requestAnimationFrame(loop);
+function setKey(k,v){keys[k]=v}
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','arrowright',' ','arrowup'].includes(k))e.preventDefault();if(k==='a'||k==='arrowleft')setKey('left',true);if(k==='d'||k==='arrowright')setKey('right',true);if(k===' '||k==='w'||k==='arrowup')setKey('jump',true);if(k==='e')setKey('interact',true);if(k==='f'||k==='j')setKey('shoot',true);if(k==='escape'&&state==='playing'){state='paused';ui.pause.classList.remove('hidden')}});
+addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='a'||k==='arrowleft')setKey('left',false);if(k==='d'||k==='arrowright')setKey('right',false);if(k===' '||k==='w'||k==='arrowup')setKey('jump',false);if(k==='e')setKey('interact',false);if(k==='f'||k==='j')setKey('shoot',false)});
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();setKey(k,true)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
+$('play').onclick=()=>{audio();startGame(true)};
+$('continue').onclick=()=>{audio();if(loadSave()){setupLevel();intro()}};
+$('resume').onclick=()=>{state='playing';ui.pause.classList.add('hidden')};
+$('restartLevel').onclick=()=>{setupLevel();state='playing';ui.pause.classList.add('hidden');ui.hud.classList.remove('hidden')};
+$('backMenu').onclick=()=>{ui.pause.classList.add('hidden');showMenu()};
+$('instructions').onclick=()=>{hideAll();ui.info.classList.remove('hidden');$('infoTitle').textContent='CÓMO JUGAR';$('infoBody').textContent='A/D o ←/→ para moverte. ESPACIO o ↑ para saltar (puedes hacer doble salto). F o J para disparar bolas de nieve mágicas; en celular usa el botón ❄. E para ayudar a personajes y abrir la salida. Recoge los regalos requeridos y llega a la puerta. En el castillo, dispara al Grinch gigante para bajarle la barra de vida y esquiva sus bolas de nieve.'};
+$('credits').onclick=()=>{hideAll();ui.info.classList.remove('hidden');$('infoTitle').textContent='CRÉDITOS';$('infoBody').textContent='Una aventura navideña original creada con Canvas, CSS y JavaScript. Voces mediante la función de síntesis de voz del navegador; la disponibilidad depende de las voces instaladas en tu dispositivo.'};
+$('closeInfo').onclick=showMenu;$('optionsBtn').onclick=()=>{ui.menu.classList.add('hidden');ui.options.classList.remove('hidden')};$('closeOptions').onclick=()=>{ui.options.classList.add('hidden');ui.menu.classList.remove('hidden')};
+$('voice').onchange=e=>voiceOn=e.target.checked;$('sound').onchange=()=>{if(!$('sound').checked&&audioCtx)audioCtx.suspend();else audio()};
+$('volume').oninput=e=>volume=Number(e.target.value)/100;
+$('again').onclick=()=>{ui.ending.classList.add('hidden');startGame(true)};
+$('returnHome').onclick=()=>{localStorage.removeItem('navidadSave');ui.ending.classList.add('hidden');showMenu()};
+$('next').addEventListener('click',()=>{});
+$('dialogue').addEventListener('click',e=>{if(e.target.id==='dialogue'||e.target.id==='portrait'||e.target.closest('.grinch-avatar'))advanceLine()});
+$('restartLevel').addEventListener('click',save);
+showMenu();
+})();
+</script>
+</body></html>
